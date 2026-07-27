@@ -169,7 +169,7 @@ interface ProgressionStep {
 const floodProgression = (zones: ZoneId[]): ProgressionStep[] => [
   {
     title: "Heavy Rainfall Advisory Issued",
-    body: `IMD issues Red Warning for Tamil Nadu. Torrential rain starting in ${zones.join(", ")}.`,
+    body: `IMD issues Red Warning for Tamil Nadu. Torrential rain starting in ${zones.map(z => ZONES.find(x => x.id === z)?.name || z).join(", ")}.`,
     source: "weather",
     severity: "medium",
     action: (s) => {
@@ -194,7 +194,7 @@ const floodProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Arterial Road Waterlogging",
-    body: `Major traffic waterlogging in low-lying corridors of ${zones.join(", ")}. Roads degraded.`,
+    body: `Major traffic waterlogging in low-lying corridors of ${zones.map(z => ZONES.find(x => x.id === z)?.name || z).join(", ")}. Roads degraded.`,
     source: "field",
     severity: "high",
     action: (s) => {
@@ -205,7 +205,7 @@ const floodProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Stranded Citizens - SOS Alert",
-    body: `SOS App: 24 people stranded on rooftops near residential blocks of ${zones[0] || "Z7"}.`,
+    body: `SOS App: 24 people stranded on rooftops near residential blocks of ${ZONES.find(z => z.id === (zones[0] || "Z7"))?.name || "Target Zone"}.`,
     source: "sos_app",
     severity: "critical",
     action: (s) => {
@@ -215,7 +215,7 @@ const floodProgression = (zones: ZoneId[]): ProgressionStep[] => [
         id: "INC-SIM-001",
         type: "flood",
         zone: targetZone,
-        title: `Stranded Residents - Low Lying Area ${targetZone}`,
+        title: `Stranded Residents - Low Lying Area ${ZONES.find(z => z.id === targetZone)?.name || targetZone}`,
         severity: "critical",
         createdAt: Date.now(),
         updatedAt: Date.now(),
@@ -239,7 +239,7 @@ const floodProgression = (zones: ZoneId[]): ProgressionStep[] => [
         timestamp: Date.now(),
         severity: "critical",
         title: "Stranded Residents SOS cluster",
-        body: `Immediate boat rescue requested in ${targetZone}.`,
+        body: `Immediate boat rescue requested in ${ZONES.find(z => z.id === targetZone)?.name || targetZone}.`,
         zone: targetZone,
         read: false
       });
@@ -247,7 +247,7 @@ const floodProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Electrical Grid Outage",
-    body: `Zone Substation flooded. Safety trip triggered power shutdown in ${zones.join(", ")}.`,
+    body: `Zone Substation flooded. Safety trip triggered power shutdown in ${zones.map(z => ZONES.find(x => x.id === z)?.name || z).join(", ")}.`,
     source: "iot",
     severity: "critical",
     action: (s) => {
@@ -353,7 +353,7 @@ const floodProgression = (zones: ZoneId[]): ProgressionStep[] => [
 const cycloneProgression = (zones: ZoneId[]): ProgressionStep[] => [
   {
     title: "Cyclone Warning Issued",
-    body: `IMD upgrades cyclone warning. Heavy winds approaching coastal zones ${zones.join(", ")}.`,
+    body: `IMD upgrades cyclone warning. Heavy winds approaching coastal zones ${zones.map(z => ZONES.find(x => x.id === z)?.name || z).join(", ")}.`,
     source: "weather",
     severity: "medium",
     action: (s) => {
@@ -363,7 +363,7 @@ const cycloneProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Storm Surge Flooding",
-    body: `Coastal storm surge drives saltwater inundation in zones ${zones.join(", ")}.`,
+    body: `Coastal storm surge drives saltwater inundation in zones ${zones.map(z => ZONES.find(x => x.id === z)?.name || z).join(", ")}.`,
     source: "iot",
     severity: "high",
     action: (s) => {
@@ -386,7 +386,7 @@ const cycloneProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Arterial Blockage - Debris",
-    body: `SOS App: NH-48 blocked by multiple fallen trees and light poles near zone ${zones[0] || "Z5"}.`,
+    body: `SOS App: NH-48 blocked by multiple fallen trees and light poles near zone ${ZONES.find(z => z.id === (zones[0] || "Z5"))?.name || "Target Zone"}.`,
     source: "sos_app",
     severity: "high",
     action: (s) => {
@@ -420,7 +420,7 @@ const cycloneProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Widespread Power Outage",
-    body: `Snapped high-tension lines. Substation grids down in ${zones.join(", ")}. Blackout.`,
+    body: `Snapped high-tension lines. Substation grids down in ${zones.map(z => ZONES.find(x => x.id === z)?.name || z).join(", ")}. Blackout.`,
     source: "iot",
     severity: "critical",
     action: (s) => {
@@ -442,7 +442,7 @@ const cycloneProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Tower CT-11 Collapse",
-    body: "Comm Tower CT-11 structural failure. Total communications loss in coastal belt Z5.",
+    body: "Comm Tower CT-11 structural failure. Total communications loss in coastal belt Cuddalore District.",
     source: "iot",
     severity: "critical",
     action: (s) => {
@@ -511,8 +511,8 @@ const earthquakeProgression = (zones: ZoneId[]): ProgressionStep[] => [
     }
   },
   {
-    title: "Building Collapse - Z6 Old City",
-    body: `Commercial/residential block collapse reported in Old City ${zones[0] || "Z6"}.`,
+    title: "Building Collapse - Salem District Old City",
+    body: `Commercial/residential block collapse reported in Old City ${ZONES.find(z => z.id === (zones[0] || "Z6"))?.name || "Target Zone"}.`,
     source: "sos_app",
     severity: "critical",
     action: (s) => {
@@ -545,7 +545,7 @@ const earthquakeProgression = (zones: ZoneId[]): ProgressionStep[] => [
         timestamp: Date.now(),
         severity: "critical",
         title: "Major Structural Collapse",
-        body: `Heavy rubble entrapment reported in zone ${targetZone}.`,
+        body: `Heavy rubble entrapment reported in zone ${ZONES.find(z => z.id === targetZone)?.name || targetZone}.`,
         zone: targetZone,
         read: false
       });
@@ -595,7 +595,7 @@ const earthquakeProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Industrial Fire Outbreak",
-    body: "Gas main rupture in industrial corridor Z3 sparks secondary fire. Chemical warehouse threatened.",
+    body: "Gas main rupture in industrial corridor Coimbatore District sparks secondary fire. Chemical warehouse threatened.",
     source: "drone",
     severity: "high",
     action: (s) => {
@@ -625,7 +625,7 @@ const earthquakeProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Grid Substation Collapse",
-    body: "Substation Z7 transformer frames collapsed. Regional blackout in Riverside sectors Z7/Z2.",
+    body: "Substation Tirunelveli District transformer frames collapsed. Regional blackout in Riverside sectors Tirunelveli District/Z2.",
     source: "iot",
     severity: "critical",
     action: (s) => {
@@ -665,7 +665,7 @@ const earthquakeProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Telecom Mast Damaged",
-    body: "Comm tower CT-04 structural legs cracked. Comms degraded to 20% in Riverside sector Z7.",
+    body: "Comm tower CT-04 structural legs cracked. Comms degraded to 20% in Riverside sector Tirunelveli District.",
     source: "iot",
     severity: "high",
     action: (s) => {
@@ -696,7 +696,7 @@ const earthquakeProgression = (zones: ZoneId[]): ProgressionStep[] => [
 const fireProgression = (zones: ZoneId[]): ProgressionStep[] => [
   {
     title: "Smoke Sensor Alert",
-    body: `Industrial zone Z3 warehousing sector reports high heat signature anomalies.`,
+    body: `Industrial zone Coimbatore District warehousing sector reports high heat signature anomalies.`,
     source: "iot",
     severity: "medium",
     action: (s) => {
@@ -705,7 +705,7 @@ const fireProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Commercial Warehouse Fire",
-    body: `Massive fire breaks out in Z3 chemicals store. Winds pushing fire toward logistics park Z3.`,
+    body: `Massive fire breaks out in Coimbatore District chemicals store. Winds pushing fire toward logistics park Coimbatore District.`,
     source: "drone",
     severity: "high",
     action: (s) => {
@@ -746,7 +746,7 @@ const fireProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Road staging blocks",
-    body: "Local traffic units cordon off main arterial roads in Z3 to allow free flow for fire tenders.",
+    body: "Local traffic units cordon off main arterial roads in Coimbatore District to allow free flow for fire tenders.",
     source: "field",
     severity: "medium",
     action: (s) => {
@@ -774,7 +774,7 @@ const fireProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Substation Safety Trip",
-    body: "Melting power line cables. Substation tripped safety switch. Sector blackout Z3.",
+    body: "Melting power line cables. Substation tripped safety switch. Sector blackout Coimbatore District.",
     source: "iot",
     severity: "high",
     action: (s) => {
@@ -786,7 +786,7 @@ const fireProgression = (zones: ZoneId[]): ProgressionStep[] => [
   },
   {
     title: "Toxic Plume Dispersion",
-    body: "Chemical plume detected. Wind pushing toxic gas toward residential sector Z1. Visibility drops.",
+    body: "Chemical plume detected. Wind pushing toxic gas toward residential sector Chennai District. Visibility drops.",
     source: "satellite",
     severity: "high",
     action: (s) => {
@@ -796,7 +796,7 @@ const fireProgression = (zones: ZoneId[]): ProgressionStep[] => [
         timestamp: Date.now(),
         severity: "high",
         title: "Chemical smoke dispersion",
-        body: "Plume moving toward Z1 Central District. Indoor shelters advised.",
+        body: "Plume moving toward Chennai District Central District. Indoor shelters advised.",
         zone: "Z1",
         read: false
       });

@@ -68,7 +68,7 @@ const STEP_DETAILS: Record<string, Array<{ title: string; desc: string }>> = {
     { title: "Logistics Trauma SOS", desc: "SOS: survivors trapped under concrete slabs in warehouse." },
     { title: "Water Main Rupture", desc: "WT-02 treatment plant conduits break. Regional water pressure drops." },
     { title: "Trauma Saturation", desc: "Hospital trauma unit saturated. Diverting minor casualties." },
-    { title: "Secondary Gas Fire", desc: "Gas lines breach in industrial corridor Z3. Secondary blaze spreads." },
+    { title: "Secondary Gas Fire", desc: "Gas lines breach in industrial corridor Coimbatore District. Secondary blaze spreads." },
     { title: "AI NDRF Recommendations", desc: "AI generates routing proposals for NDRF heavy excavation forces." },
     { title: "Substation Collapse", desc: "Riverside substation collapses. Massive power outages." },
     { title: "Aftershock Warning", desc: "Mag 4.8 aftershock triggers alerts. Rescue operations warned." }
@@ -79,7 +79,7 @@ const STEP_DETAILS: Record<string, Array<{ title: string; desc: string }>> = {
     { title: "Access Staging Cordon", desc: "Police cordon main roads to allow clear route for fire engines." },
     { title: "Office Trap SOS", desc: "SOS: personnel stranded inside warehousing admin office. Smoke log." },
     { title: "Safety Power Trip", desc: "Melting power line cables trigger safety breakers. Local blackout." },
-    { title: "Toxic Plume Alert", desc: "Chemical combustion dispersion plume moving downwind toward Z1." },
+    { title: "Toxic Plume Alert", desc: "Chemical combustion dispersion plume moving downwind toward Chennai District." },
     { title: "Inland Evacuation", desc: "Downwind central sectors advised to relocate. Safe shelters ready." },
     { title: "Smoke Inhalation Saturation", desc: "Local clinic reports admissions saturation. Supply emergency." },
     { title: "AI Suppression Strategy", desc: "AI generates foam tenders and hazmat suit dispatch recommendation." },
