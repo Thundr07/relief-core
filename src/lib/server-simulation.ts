@@ -11,6 +11,7 @@ import {
   saveSimSnapshot,
   loadSimSnapshot,
   clearSimSnapshot,
+  getContactsByRole,
 } from "./db";
 
 // Unique ID generator helper
@@ -1152,17 +1153,69 @@ export const dispatchBackendSMS = createServerFn({ method: "POST" })
   .validator((d: { recoId: string; message: string; recipients: string[] }) => d)
   .handler(async ({ data }) => {
     const s = await ensureBackendStateLoaded();
-    addAuditEntry(s, "Operator", `SMS Sent to ${data.recipients.join(", ")}: "${data.message}"`, "COMMUNICATIONS");
+
+    // Fetch all allocator contacts from the database
+    const dbContacts = await getContactsByRole("allocator");
+
+    // Merge DB contacts with any UI-specified custom recipients
+    const dbPhones = dbContacts.map(c => c.phone);
+    const allPhones = [...new Set([...dbPhones, ...data.recipients])];
+
+    const sentTo: string[] = [];
+    const failedTo: string[] = [];
+
+    // Use Twilio to send real SMS if credentials are configured
+    const accountSid = process.env["TWILIO_ACCOUNT_SID"];
+    const authToken = process.env["TWILIO_AUTH_TOKEN"];
+    const fromNumber = process.env["TWILIO_PHONE_NUMBER"];
+
+    if (accountSid && authToken && fromNumber &&
+        accountSid !== "your_account_sid_here" &&
+        authToken !== "your_auth_token_here") {
+      try {
+        const twilio = (await import("twilio")).default;
+        const client = twilio(accountSid, authToken);
+        for (const phone of allPhones) {
+          try {
+            await client.messages.create({
+              body: data.message,
+              from: fromNumber,
+              to: phone,
+            });
+            sentTo.push(phone);
+          } catch (smsErr: any) {
+            console.error(`SMS failed for ${phone}:`, smsErr.message);
+            failedTo.push(phone);
+          }
+        }
+      } catch (err) {
+        console.error("Twilio init failed:", err);
+      }
+    } else {
+      // Twilio not configured — log as simulated send
+      sentTo.push(...allPhones);
+      console.log(`[SMS-SIM] Would have sent to ${allPhones.join(", ")}: "${data.message}"`);
+    }
+
+    const contactNames = dbContacts.map(c => `${c.name} (${c.phone})`).join(", ");
+    addAuditEntry(
+      s,
+      "Operator",
+      `SMS Dispatched to ${sentTo.length} allocator(s): "${data.message}"${failedTo.length > 0 ? ` [FAILED: ${failedTo.join(", ")}]` : ""}`,
+      "COMMUNICATIONS"
+    );
+
     s.alerts.unshift({
       id: uid("AL"),
       timestamp: Date.now(),
-      severity: "info",
-      title: "SMS Dispatched",
-      body: `Sent to ${data.recipients.length} recipients: ${data.recipients.join(", ")}`,
+      severity: failedTo.length > 0 ? "high" : "info",
+      title: failedTo.length > 0 ? `SMS Partial Failure` : "SMS Dispatched",
+      body: `Sent to: ${contactNames || allPhones.join(", ")}${failedTo.length > 0 ? ` | Failed: ${failedTo.join(", ")}` : ""}`,
       read: false
     });
+
     await saveSimSnapshot(s);
-    return s;
+    return { state: s, sentTo, failedTo };
   });
 
 export const submitBackendFieldUpdate = createServerFn({ method: "POST" })

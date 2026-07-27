@@ -261,7 +261,7 @@ export const useSim = create<SimState>((set, get) => ({
 
   dispatchSMS: async (recoId, message, recipients) => {
     const res = await dispatchBackendSMS({ data: { recoId, message, recipients } });
-    if (res) get().syncWithBackendState(res);
+    if (res?.state) get().syncWithBackendState(res.state);
   },
 
   submitFieldUpdate: async (missionId, kind, text) => {
