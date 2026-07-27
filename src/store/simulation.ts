@@ -8,6 +8,7 @@ import {
   approveBackendReco,
   modifyBackendReco,
   rejectBackendReco,
+  dispatchBackendSMS,
   submitBackendFieldUpdate,
   setBackendInfraStatus,
   markBackendAlertsRead,
@@ -167,6 +168,7 @@ interface SimState {
   approveReco: (id: string, resourceIds?: string[], operator?: string) => Promise<void>;
   modifyReco: (id: string) => Promise<void>;
   rejectReco: (id: string) => Promise<void>;
+  dispatchSMS: (recoId: string, message: string, recipients: string[]) => Promise<void>;
   submitFieldUpdate: (missionId: string, kind: FieldUpdate["kind"], text: string) => Promise<void>;
   markAlertsRead: () => Promise<void>;
   setInfraStatus: (id: string, status: InfraStatus, note?: string) => Promise<void>;
@@ -254,6 +256,11 @@ export const useSim = create<SimState>((set, get) => ({
 
   rejectReco: async (id) => {
     const res = await rejectBackendReco({ data: { id } });
+    if (res) get().syncWithBackendState(res);
+  },
+
+  dispatchSMS: async (recoId, message, recipients) => {
+    const res = await dispatchBackendSMS({ data: { recoId, message, recipients } });
     if (res) get().syncWithBackendState(res);
   },
 

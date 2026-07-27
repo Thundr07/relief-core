@@ -12,8 +12,10 @@ import {
   AlertCircle,
   ArrowRight,
   Brain,
-  Sliders
+  Sliders,
+  MessageSquare
 } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/allocation")({
   head: () => ({
@@ -35,6 +37,7 @@ function AllocationPage() {
   const recos = useSim((s) => s.recommendations);
   const approveReco = useSim((s) => s.approveReco);
   const rejectReco = useSim((s) => s.rejectReco);
+  const dispatchSMS = useSim((s) => s.dispatchSMS);
 
   const strategy = useSim((s) => s.allocationStrategy);
   const setStrategy = useSim((s) => s.setStrategy);
@@ -43,6 +46,8 @@ function AllocationPage() {
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   const [editingRecoId, setEditingRecoId] = useState<string | null>(null);
   const [customResourceIds, setCustomResourceIds] = useState<string[]>([]);
+  const [smsRecoId, setSmsRecoId] = useState<string | null>(null);
+  const [smsMessage, setSmsMessage] = useState("");
 
   // Active incidents to allocate resources to
   const activeIncidents = incidents.filter(
@@ -381,6 +386,15 @@ function AllocationPage() {
                                 Edit
                               </button>
                               <button
+                                onClick={() => {
+                                  setSmsRecoId(r.id);
+                                  setSmsMessage(`URGENT: Proceed with dispatch of ${r.resourceIds.length} units to ${inc?.title || 'the incident'}.`);
+                                }}
+                                className="inline-flex items-center justify-center rounded-sm border border-border bg-panel px-2 py-1 text-[11.5px] font-semibold text-foreground hover:bg-accent transition-colors"
+                              >
+                                <MessageSquare className="h-3.5 w-3.5 mr-1" /> SMS
+                              </button>
+                              <button
                                 onClick={() => rejectReco(r.id)}
                                 className="inline-flex items-center justify-center rounded-sm border border-op-critical/40 bg-op-critical/10 px-2 py-1 text-[11.5px] font-semibold text-op-critical hover:bg-op-critical/20 transition-colors"
                               >
@@ -388,6 +402,36 @@ function AllocationPage() {
                               </button>
                             </div>
                           </>
+                        )}
+
+                        {smsRecoId === r.id && (
+                          <div className="mt-2 space-y-2 rounded-sm border border-border bg-panel p-2">
+                            <span className="text-muted-foreground font-medium text-[11.5px] block">Compose SMS to Allocators</span>
+                            <textarea
+                              value={smsMessage}
+                              onChange={(e) => setSmsMessage(e.target.value)}
+                              className="w-full rounded-sm border border-border bg-panel-elevated p-1.5 text-[11px] text-foreground outline-none resize-none min-h-[50px] font-mono"
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => {
+                                  dispatchSMS(r.id, smsMessage, ["+91 98765 43210 (NDRF Cmdr)", "+91 91234 56789 (Local Dispatch)"]);
+                                  setSmsRecoId(null);
+                                  toast.success("SMS dispatch sent to allocators.");
+                                }}
+                                disabled={!smsMessage.trim()}
+                                className="flex-1 inline-flex items-center justify-center gap-1 rounded-sm bg-op-info px-2.5 py-1 text-[11px] font-semibold text-op-info-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
+                              >
+                                Send SMS
+                              </button>
+                              <button
+                                onClick={() => setSmsRecoId(null)}
+                                className="inline-flex items-center justify-center rounded-sm border border-border bg-panel px-2.5 py-1 text-[11px] font-semibold text-foreground hover:bg-accent transition-colors"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
                         )}
                       </div>
                     );

@@ -1148,6 +1148,23 @@ export const rejectBackendReco = createServerFn({ method: "POST" })
     return s;
   });
 
+export const dispatchBackendSMS = createServerFn({ method: "POST" })
+  .validator((d: { recoId: string; message: string; recipients: string[] }) => d)
+  .handler(async ({ data }) => {
+    const s = await ensureBackendStateLoaded();
+    addAuditEntry(s, "Operator", `SMS Sent to ${data.recipients.join(", ")}: "${data.message}"`, "COMMUNICATIONS");
+    s.alerts.unshift({
+      id: uid("AL"),
+      timestamp: Date.now(),
+      severity: "info",
+      title: "SMS Dispatched",
+      body: `Sent to ${data.recipients.length} recipients: ${data.recipients.join(", ")}`,
+      read: false
+    });
+    await saveSimSnapshot(s);
+    return s;
+  });
+
 export const submitBackendFieldUpdate = createServerFn({ method: "POST" })
   .validator((d: { missionId: string; kind: FieldUpdate["kind"]; text: string }) => d)
   .handler(async ({ data }) => {
